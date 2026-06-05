@@ -1,8 +1,10 @@
-import { cart, removeFromCart } from '../data/cart.js';
+import { cart, removeFromCart, calculateCartQuantity, findItemInCart, updateQuantity } from '../data/cart.js';
 import { products } from '../data/products.js';
 import { formatCurrency } from './utils/money.js'
 
 let cartSummaryHTML = '';
+
+updateCartQuantity();
 
 cart.forEach((cartItem) => {
   const { productId } = cartItem;
@@ -33,10 +35,14 @@ cart.forEach((cartItem) => {
           </div>
           <div class="product-quantity">
             <span>
-              Quantity: <span class="quantity-label">${cartItem.quantity}</span>
+              Quantity: <span class="quantity-label js-quantity-label-${productId}">${cartItem.quantity}</span>
             </span>
-            <span class="update-quantity-link link-primary">
+            <span class="update-quantity-link link-primary js-quantity-link" data-product-id=${productId}>
               Update
+            </span>
+            <input class="quantity-input js-quantity-input-${productId}" type="number">
+            <span class="save-quantity-link link-primary js-save-link" data-product-id=${productId}>
+              Save
             </span>
             <span class="delete-quantity-link link-primary js-delete-link" data-product-id="${productId}">
               Delete
@@ -101,8 +107,61 @@ document.querySelectorAll('.js-delete-link')
     link.addEventListener('click', () => {
       const { productId } = link.dataset;
       removeFromCart(productId);
+      updateCartQuantity();
 
       const container = document.querySelector(`.js-cart-item-container-${productId}`)
         .remove();
     })
   });
+
+document.querySelectorAll('.js-quantity-link')
+  .forEach((link) => {
+    link.addEventListener('click', () => {
+      const { productId } = link.dataset;
+      
+      document.querySelector(`.js-cart-item-container-${productId}`)
+        .classList.add('is-editing-quantity');
+
+      const item = findItemInCart(productId);
+      const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
+      quantityInput.value = item.quantity;
+
+      quantityInput.addEventListener('keydown', () => {
+        if (event.key === 'Enter')
+          newQuantity(productId);
+      })
+    });
+  });
+
+document.querySelectorAll('.js-save-link')
+  .forEach((link) => {
+    link.addEventListener('click', () => {
+      const { productId } = link.dataset;
+
+      newQuantity(productId);
+    });
+  });
+
+function newQuantity(productId) {
+  const quantity = Number(document.querySelector(`.js-quantity-input-${productId}`).value);
+
+  if (quantity <= 0 || quantity > 1000)
+    alert('Number of items must be at least 0 and less than 1000.')
+  
+  else {
+    document.querySelector(`.js-cart-item-container-${productId}`)
+      .classList.remove('is-editing-quantity');
+
+    updateQuantity(productId, quantity);
+
+    document.querySelector(`.js-quantity-label-${productId}`)
+      .innerHTML = quantity;
+
+    updateCartQuantity();
+  }
+}
+
+function updateCartQuantity() {
+  document.querySelector('.js-checkout-header-item-count')
+    .innerHTML = `${calculateCartQuantity()} items`;
+}
