@@ -28,5 +28,4 @@ export function addToCart(productId) {
 
 export function removeFromCart(productId) {
   cart = cart.filter((cartItem) => cartItem.productId !== productId);
-  console.log(cart);
 }
