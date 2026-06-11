@@ -18,6 +18,7 @@ class Product {
   name;
   rating;
   priceCents;
+  keywords;
 
   constructor(productDetails) {
     this.id = productDetails.id;
@@ -25,6 +26,7 @@ class Product {
     this.name = productDetails.name;
     this.rating = productDetails.rating;
     this.priceCents = productDetails.priceCents;
+    this.keywords = productDetails.keywords;
   }
 
   getStarsUrl() {
@@ -119,10 +121,12 @@ export async function loadProductsAsync() {
     const response = await fetch('https://supersimplebackend.dev/products');
     const productsData = await response.json();
 
+    console.log(productsData.filter);
+
     products = productsData.map((productDetails) => {
       if (productDetails.type === 'clothing')
         return new Clothing(productDetails);
-      else if (productDetails.type === 'appliance')
+      else if (productDetails.keywords.includes('appliances'))
         return new Appliance(productDetails);
       else
         return new Product(productDetails);
