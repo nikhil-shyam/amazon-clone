@@ -51,7 +51,7 @@ function renderOrdersPage() {
           </div>
     
           <div class="order-details-grid">
-            ${generateOrderDetailsHTML(order.products)}
+            ${generateOrderDetailsHTML(order, order.products)}
           </div>
         </div>
       `;
@@ -60,7 +60,7 @@ function renderOrdersPage() {
     return html;
   }
 
-  function generateOrderDetailsHTML(products) {
+  function generateOrderDetailsHTML(order, products) {
     let html = '';
 
     products.forEach((product) => {
@@ -89,7 +89,7 @@ function renderOrdersPage() {
         </div>
 
         <div class="product-actions">
-          <a href="tracking.html">
+          <a href="tracking.html?orderId=${order.id}&productId=${product.productId}">
             <button class="track-package-button button-secondary">
               Track package
             </button>
