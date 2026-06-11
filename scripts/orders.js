@@ -2,7 +2,7 @@ import { orders } from "../data/orders.js"
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import formatCurrency from '../scripts/utils/money.js';
 import { getProduct, loadProductsFetch } from "../data/products.js";
-import { calculateCartQuantity } from "../data/cart.js";
+import { addToCart, calculateCartQuantity } from "../data/cart.js";
 
 loadPage();
 
@@ -19,9 +19,33 @@ async function loadPage() {
     .innerHTML = calculateCartQuantity();
 }
 
+function buyAgainMessage(button) {
+  clearTimeout(button.buyAgainTimeoutId);
+
+  button.classList.add('added-to-cart');
+
+  button.buyAgainTimeoutId = setTimeout(() => {
+    button.classList.remove('added-to-cart');
+  }, 2000);
+}
+
 function renderOrdersPage() {
   document.querySelector('.js-orders-grid')
     .innerHTML = generateOrdersHTML();
+
+  document.querySelectorAll('.js-buy-again')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        const { productId } = button.dataset;
+
+        buyAgainMessage(button);
+
+        addToCart(productId);
+
+        document.querySelector('.js-cart-quantity')
+          .innerHTML = calculateCartQuantity();
+      });
+    });
 
 
   function generateOrdersHTML() {
@@ -82,9 +106,10 @@ function renderOrdersPage() {
           <div class="product-quantity">
             Quantity: ${product.quantity}
           </div>
-          <button class="buy-again-button button-primary">
+          <button class="js-buy-again buy-again-button button-primary" data-product-id="${product.productId}">
             <img class="buy-again-icon" src="images/icons/buy-again.png">
             <span class="buy-again-message">Buy it again</span>
+            <span class="buy-again-success">✓ Added</span>
           </button>
         </div>
 

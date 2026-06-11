@@ -151,6 +151,19 @@
   margin-right: 15px;
 }
 
+.buy-again-success {
+  display: none;
+}
+
+.added-to-cart .buy-again-message,
+.added-to-cart .buy-again-icon {
+  display: none;
+}
+
+.added-to-cart .buy-again-success {
+  display: inline;
+}
+
 .product-actions {
   align-self: start;
 }

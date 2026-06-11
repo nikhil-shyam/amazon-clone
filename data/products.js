@@ -114,6 +114,27 @@ object3.method(); // anon functions don't change the value of this
 
 export let products = [];
 
+export async function loadProductsAsync() {
+  try {
+    const response = await fetch('https://supersimplebackend.dev/products');
+    const productsData = await response.json();
+
+    products = productsData.map((productDetails) => {
+      if (productDetails.type === 'clothing')
+        return new Clothing(productDetails);
+      else if (productDetails.type === 'appliance')
+        return new Appliance(productDetails);
+      else
+        return new Product(productDetails);
+    });
+    
+    console.log('load products');
+
+  } catch(error) {
+    console.log('Unexpected error. Please try again later.');
+  }
+}
+
 export function loadProductsFetch() {
   const promise = fetch(
     'https://supersimplebackend.dev/products'
